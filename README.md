@@ -1,6 +1,7 @@
 # Local dbt Core + DuckDB Workspace
 
-This project is a local learning workspace for dbt Core and DuckDB.
+This project is a local learning workspace for dbt Core and DuckDB. 
+It builds a small data model with synthetic data. 
 
 ## Layout
 
@@ -11,22 +12,10 @@ This project is a local learning workspace for dbt Core and DuckDB.
 - `data/`: local DuckDB database location; database files are ignored by Git.
 - `.venv/`: local Python environment created by the setup commands; ignored by Git.
 
-For a lightweight spec-driven workflow, a future spec can state the model's
-purpose, grain, inputs, transformation rules, assumptions, and expected behavior
-before its SQL model is written. No spec or model is included yet.
 
-## Current project status
+## Data Model Visualisation
 
-This project is in the Data Vault build-out phase. The basic structure is in
-place and the model layers are split into staging, hubs, satellites, and links.
-
-Current state:
-
-- staging models for customers, sales orders, and sales order items
-- hub models for customers, sales orders, and sales order position items
-- satellite models for customer, order, and order item details
-- link models for customer-to-order and order-to-order-item relationships
-- local DuckDB profile configured for a project-local database
+To do
 
 
 ## Create the Python environment
@@ -73,8 +62,6 @@ other profiles unchanged. The configured database path should be an absolute
 Linux path under this project. The adapter resolves relative `path` values
 from the profile file's location, not from the project directory.
 
-DuckDB creates the database file when a command connects; scaffolding itself
-does not create it.
 
 ## Verify the setup
 
@@ -113,4 +100,4 @@ sqlfluff fix models
 
 `sqlfluff lint models` checks for issues, and `sqlfluff fix models` applies the
 safe automatic fixes. The dbt parse/build commands are the main validation
-for the project logic, while SQLFluff is mainly about style and consistency.
+for the project logic. SQLFluff is mainly about style and consistency.

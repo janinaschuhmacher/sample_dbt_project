@@ -16,7 +16,7 @@ models:
         tests:
           - unique
           - not_null
-      - name: sales_order_id
+      - name: order_id
         tests:
           - unique
           - not_null
@@ -27,14 +27,16 @@ models:
         tests:
           - unique
           - not_null
-      - name: sales_order_position_item_id
+      - name: order_id
         tests:
-          - unique
+          - not_null
+      - name: order_position
+        tests:
           - not_null
 
   - name: lnk_customer_sales_order
     columns:
-      - name: customer_sales_order_lk
+      - name: sales_order_customer_lk
         tests:
           - unique
           - not_null
@@ -61,7 +63,19 @@ models:
         tests:
           - not_null
 
-  - name: sat_sales_order_position_item_details
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(customer_hk || '-' || CAST(load_ts AS VARCHAR))"
+      
+      - assert_satellite_change_logic:
+          arguments:
+            hash_diff_column: hash_diff
+            hk_column: customer_hk
+            load_ts_column: load_ts
+
+          
+  - name: sat_sales_order_details
     columns:
       - name: sales_order_hk
         tests:
@@ -78,3 +92,53 @@ models:
       - name: status
         tests:
           - not_null
+
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(sales_order_hk || '-' || CAST(load_ts AS VARCHAR))"
+
+      - assert_satellite_change_logic:
+          arguments:
+            hash_diff_column: hash_diff
+            hk_column: sales_order_hk
+            load_ts_column: load_ts
+
+
+  - name: sat_sales_order_item_details
+    columns:
+      - name: sales_order_position_item_hk
+        tests:
+          - not_null
+      - name: hash_diff
+        tests:
+          - not_null
+      - name: order_id
+        tests:
+          - not_null
+      - name: order_position
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: line_amount
+        tests:
+          - not_null
+
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(sales_order_position_item_hk || '-' || CAST(load_ts AS VARCHAR))"
+      
+      - assert_satellite_change_logic:
+          arguments:
+            hash_diff_column: hash_diff
+            hk_column: sales_order_position_item_hk
+            load_ts_column: load_ts

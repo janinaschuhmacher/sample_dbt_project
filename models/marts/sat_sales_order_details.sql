@@ -9,7 +9,9 @@
 }}
 
 WITH source_data AS (
-    SELECT *
+    SELECT
+        *,
+        {{ generate_hash_key(['order_date', 'status'], alias='hash_diff') }}
     FROM {{ ref('stg_sales_orders') }}
 ),
 
@@ -38,7 +40,7 @@ most_recent_satellite AS (
 new_or_changed AS (
     SELECT
         s.sales_order_hk,
-        {{ generate_hash_key(['s.order_date', 's.status'], alias='hash_diff') }},
+        s.hash_diff,
         s.order_id,
         s.order_date,
         s.status,
@@ -47,13 +49,13 @@ new_or_changed AS (
     FROM source_data AS s
 
     {% if is_incremental() %}
-    LEFT JOIN most_recent_satellite m ON s.sales_order_hk = m.sales_order_hk
-    WHERE
+        LEFT JOIN most_recent_satellite m ON s.sales_order_hk = m.sales_order_hk
+        WHERE
         -- New sales_order (never seen before)
-        m.sales_order_hk IS NULL
-        OR
-        -- Existing sales_order with changed attributes
-        s.hash_diff != m.latest_hash_diff
+            m.sales_order_hk IS NULL
+            OR
+            -- Existing sales_order with changed attributes
+            s.hash_diff != m.latest_hash_diff
     {% endif %}
 )
 

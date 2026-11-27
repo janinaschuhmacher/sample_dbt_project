@@ -12,7 +12,7 @@ WITH source_orders AS (
     SELECT
     {{ generate_hash_key(
         ['sales_order_hk', 'sales_order_position_item_hk'],
-        alias='sales_order_customer_lk'
+        alias='sales_order_sales_order_position_item_lk'
     ) }},
         sales_order_hk,
         sales_order_position_item_hk,
@@ -35,9 +35,9 @@ new_records AS (
     FROM source_orders
 
     {% if is_incremental() %}
-    WHERE sales_order_sales_order_position_item_lk NOT IN (
-        SELECT sales_order_sales_order_position_item_lk FROM {{ this }}
-    )
+        WHERE sales_order_sales_order_position_item_lk NOT IN (
+            SELECT sales_order_sales_order_position_item_lk FROM {{ this }}
+        )
     {% endif %}
 )
 

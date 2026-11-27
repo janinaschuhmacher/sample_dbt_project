@@ -9,7 +9,9 @@
 }}
 
 WITH source_data AS (
-    SELECT *
+    SELECT
+        *,
+        {{ generate_hash_key(['signup_date', 'country'], alias='hash_diff') }}
     FROM {{ ref('stg_customers') }}
 ),
 most_recent_satellite AS (
@@ -36,7 +38,7 @@ most_recent_satellite AS (
 new_or_changed AS (
     SELECT
         s.customer_hk,
-        {{ generate_hash_key(['s.signup_date', 's.country'], alias='hash_diff') }},
+        s.hash_diff,
         s.signup_date,
         s.country,
         s.load_ts,
@@ -44,13 +46,13 @@ new_or_changed AS (
     FROM source_data s
 
     {% if is_incremental() %}
-    LEFT JOIN most_recent_satellite m ON s.customer_hk = m.customer_hk
-    WHERE
+        LEFT JOIN most_recent_satellite m ON s.customer_hk = m.customer_hk
+        WHERE
         -- New customer (never seen before)
-        m.customer_hk IS NULL
-        OR
-        -- Existing customer with changed attributes
-        s.hash_diff != m.latest_hash_diff
+            m.customer_hk IS NULL
+            OR
+            -- Existing customer with changed attributes
+            s.hash_diff != m.latest_hash_diff
     {% endif %}
 )
 

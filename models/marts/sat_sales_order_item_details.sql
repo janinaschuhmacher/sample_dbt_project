@@ -9,7 +9,9 @@
 }}
 
 WITH source_data AS (
-    SELECT *
+    SELECT
+        *,
+        {{ generate_hash_key(['product_id', 'quantity', 'unit_price', 'line_amount'], alias='hash_diff') }}
     FROM {{ ref('stg_sales_order_items') }}
 ),
 
@@ -40,7 +42,7 @@ most_recent_satellite AS (
 new_or_changed AS (
     SELECT
         s.sales_order_position_item_hk,
-        {{ generate_hash_key(['s.product_id', 's.quantity', 's.unit_price', 's.line_amount'], alias='hash_diff') }},
+        s.hash_diff,
         s.order_id,
         s.order_position,
         s.product_id,
@@ -52,13 +54,13 @@ new_or_changed AS (
     FROM source_data s
 
     {% if is_incremental() %}
-    LEFT JOIN most_recent_satellite m ON s.sales_order_position_item_hk = m.sales_order_position_item_hk
-    WHERE
+        LEFT JOIN most_recent_satellite m ON s.sales_order_position_item_hk = m.sales_order_position_item_hk
+        WHERE
         -- New sales_order_position_item (never seen before)
-        m.sales_order_position_item_hk IS NULL
-        OR
-        -- Existing sales_order_position_item with changed attributes
-        s.hash_diff != m.latest_hash_diff
+            m.sales_order_position_item_hk IS NULL
+            OR
+            -- Existing sales_order_position_item with changed attributes
+            s.hash_diff != m.latest_hash_diff
     {% endif %}
 )
 

@@ -35,9 +35,9 @@ new_records AS (
     FROM source_orders
 
     {% if is_incremental() %}
-    WHERE sales_order_customer_lk NOT IN (
-        SELECT sales_order_customer_lk FROM {{ this }}
-    )
+        WHERE sales_order_customer_lk NOT IN (
+            SELECT sales_order_customer_lk FROM {{ this }}
+        )
     {% endif %}
 )
 
