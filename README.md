@@ -5,20 +5,19 @@ It builds a small data model with synthetic data.
 
 ## Layout
 
-- `.venv/`: local Python environment created by the setup commands; ignored by Git.
 - `data/`: local DuckDB database location; database files are ignored by Git.
 - `macros/`: macros for checking satellite change logic and for generating hash keys.
 - `models/`: contains staging tables, data quality checks, and dbt models.
 - `seeds/`: synthetic data sources in the form of csv tables.
 - `specs/`: optional design notes, including the [Sales Order Hub example](specs/sales_order_hub.md).
-- `.sqlfluff`: for linting. 
 - `dbt_project.yml`: dbt project identity and model discovery configuration.
 - `requirements.txt`: pinned dbt-duckdb adapter dependency.
 
 ## Data Model Visualisation
 
-To do
+<img src="./docs/dbt_project_data_model_v2.png" alt="Data vault model visualization" width="800"/>
 
+The Data Model consists of three hubs (Customers -> Sales Orders -> Sales Order Position Items) with one satellite containing detail information each.
 
 ## Create the Python environment
 
