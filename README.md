@@ -5,13 +5,15 @@ It builds a small data model with synthetic data.
 
 ## Layout
 
+- `.venv/`: local Python environment created by the setup commands; ignored by Git.
+- `data/`: local DuckDB database location; database files are ignored by Git.
+- `macros/`: macros for checking satellite change logic and for generating hash keys.
+- `models/`: contains staging tables, data quality checks, and dbt models.
+- `seeds/`: synthetic data sources in the form of csv tables.
+- `specs/`: optional design notes, including the [Sales Order Hub example](specs/sales_order_hub.md).
+- `.sqlfluff`: for linting. 
 - `dbt_project.yml`: dbt project identity and model discovery configuration.
 - `requirements.txt`: pinned dbt-duckdb adapter dependency.
-- `models/`: contains dbt models.
-- `specs/`: reserved for short transformation specs before implementation.
-- `data/`: local DuckDB database location; database files are ignored by Git.
-- `.venv/`: local Python environment created by the setup commands; ignored by Git.
-
 
 ## Data Model Visualisation
 
@@ -48,11 +50,11 @@ shown by `whoami`:
 
 ```yaml
 dbt_learning_local:
-	target: dev
-	outputs:
-		dev:
-			type: duckdb
-			path: /home/<your-linux-username>/repos/dbt_project/data/learning.duckdb
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /home/<your-linux-username>/repos/dbt_project/data/learning.duckdb
 ```
 
 If `profiles.yml` already exists, do not replace it. Add only the
@@ -76,6 +78,23 @@ dbt parse --project-dir . --profiles-dir ~/.dbt
 
 `dbt debug` checks the local adapter connection and may create
 `data/learning.duckdb`. `dbt parse` checks the project configuration.
+
+## Build the project
+
+With `.venv` active and the profile configured, run this from the project
+directory:
+
+```bash
+dbt build --project-dir . --profiles-dir ~/.dbt
+```
+
+`dbt build` runs the seeds, models, and configured tests in dependency order.
+
+### Useful checks
+
+- Connect DBeaver to the DuckDB file (`/your/path/learning.duckdb`) to browse your schemas and tables, or run SQL queries.
+- Run `dbt build` twice and check that the row counts don't change.
+- Update the synthetic source data and run `dbt build` again to see how the model reacts to new data.
 
 ## Formatting
 

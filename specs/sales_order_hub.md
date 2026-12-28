@@ -1,7 +1,7 @@
-# Order Hub
+# Sales Order Hub
 
 ## Purpose
-Represent each distinct order identified by its business key.
+Represent each distinct sales order identified by its business key.
 
 ## Grain
 One row per distinct order business key.
@@ -13,7 +13,7 @@ One row per distinct order business key.
 `order_id`
 
 ## Hub contents
-- Deterministic hub key: `hk_order_h`
+- Deterministic hub key: `sales_order_hk`
 - Business key: `order_id`
 - Load timestamp and record source, following the project's Data Vault convention
 
